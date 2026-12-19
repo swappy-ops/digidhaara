@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiDhaara — Regional Community Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════════════
+     TOKEN SYSTEM
+     ═══════════════════════════════════════════════════════ */
+  :root {
+    --ink:       #1a1a18;
+    --earth:     #2d4a3e;
+    --earth-dk:  #1a3028;
+    --earth-lt:  #3d6a58;
+    --marigold:  #d4941c;
+    --marigold-lt: #e8b04a;
+    --clay:      #b85a32;
+    --clay-lt:   #d4784e;
+    --paper:     #f5f2eb;
+    --paper-dk:  #e8e4db;
+    --sage:      #7a9a82;
+    --white:     #fafaf7;
+    --archive:   #c8c2b6;
+    --f-display: 'Fraunces', Georgia, serif;
+    --f-body:    'DM Sans', system-ui, sans-serif;
+    --f-mono:    'DM Mono', monospace;
+    --sp-xs: 0.5rem;
+    --sp-sm: 1rem;
+    --sp-md: 2rem;
+    --sp-lg: 4rem;
+    --sp-xl: 7rem;
+    --radius: 2px;
+    --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--f-body);
+    background: var(--ink);
+    color: var(--white);
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     PLACEHOLDER SYSTEM — Archival, not empty
+     ═══════════════════════════════════════════════════════ */
+  .ph {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ph::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 50%, #1a3a2e 100%);
+  }
+
+  .ph::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px);
+  }
+
+  .ph-content { position: relative; z-index: 1; padding: 1.5rem; }
+
+  .ph-type {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.22);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .ph-type::before, .ph-type::after {
+    content: '';
+    width: 1rem;
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .ph-title {
+    font-family: var(--f-display);
+    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.3;
+    max-width: 16ch;
+    margin: 0 auto 0.4rem;
+  }
+
+  .ph-meta {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.18);
+    letter-spacing: 0.06em;
+  }
+
+  .ph-status {
+    font-family: var(--f-mono);
+    font-size: 0.45rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.45;
+    margin-top: 0.85rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(212,148,28,0.18);
+    border-radius: 1px;
+  }
+
+  /* Variants */
+  .ph.landscape::before { background: linear-gradient(180deg, #1a2a24 0%, var(--earth-dk) 40%, #2a3a30 100%); }
+  .ph.portrait::before   { background: linear-gradient(160deg, #2a2a28 0%, var(--earth) 100%); }
+  .ph.workshop::before   { background: linear-gradient(135deg, var(--earth-dk) 0%, #1a3528 100%); }
+  .ph.research::before   { background: linear-gradient(160deg, #2a2420 0%, #3a2a20 100%); }
+  .ph.hero-ph::before {
+    background: linear-gradient(180deg, #1a2a24 0%, var(--earth-dk) 30%, #2a3a30 60%, #1a3028 100%);
+  }
+  .ph.hero-ph::after {
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(212,148,28,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 60%, rgba(122,154,130,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.008) 60px, rgba(255,255,255,0.008) 61px);
+  }
+  .ph.hero-ph .ph-title { font-size: clamp(1.4rem, 2.8vw, 2.2rem); max-width: 22ch; color: rgba(255,255,255,0.35); }
+  .ph.hero-ph .ph-type  { font-size: 0.6rem; color: rgba(255,255,255,0.18); }
+
+  /* ═══════════════════════════════════════════════════════
+     NAV
+     ═══════════════════════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem var(--sp-md);
+    background: transparent;
+    transition: background 0.3s, transform 0.25s var(--ease);
+    will-change: transform;
+  }
+
+  nav.scrolled { background: rgba(26,26,24,0.96); }
+  nav.hidden  { transform: translateY(-100%); }
+
+  .nav-logo {
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--marigold); }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--white);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  .nav-cta {
+    background: var(--marigold);
+    color: var(--ink) !important;
+    padding: 0.4rem 1rem !important;
+    border-radius: var(--radius);
+    opacity: 1 !important;
+    font-weight: 600 !important;
+  }
+
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--white);
+    margin: 5px 0;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     LIGHTBOX
+     ═══════════════════════════════════════════════════════ */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(8,8,8,0.97);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .lightbox.active { opacity: 1; pointer-events: auto; }
+
+  .lb-inner {
+    position: relative;
+    width: 75vw;
+    height: 75vh;
+    max-width: 960px;
+    max-height: 640px;
+  }
+
+  .lb-inner .ph { border-radius: var(--radius); }
+
+  .lb-close {
+    position: absolute;
+    top: -2.5rem;
+    right: 0;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+
+  .lb-close:hover { color: var(--white); }
+
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.6);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: var(--radius);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .lb-nav:hover { border-color: rgba(255,255,255,0.4); color: var(--white); }
+  .lb-prev { left: -3rem; }
+  .lb-next { right: -3rem; }
+
+  .lb-counter {
+    position: absolute;
+    top: -2.5rem;
+    left: 0;
+    font-family: var(--f-mono);
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.1em;
+  }
+
+  .lb-info {
+    position: absolute;
+    bottom: -3rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+
+  .lb-title {
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 0.25rem;
+  }
+
+  .lb-meta {
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.06em;
+  }
+
+  .lb-context {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .lb-context a {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .lb-context a:hover { opacity: 1; }
+
+  /* ═══════════════════════════════════════════════════════
+     SHARED
+     ═══════════════════════════════════════════════════════ */
+  section { padding: var(--sp-xl) var(--sp-md); }
+
+  .section-label {
+    font-family: var(--f-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--marigold);
+    opacity: 0.12;
+    max-width: 60px;
+  }
+
+  h2 {
+    font-family: var(--f-display);
+    font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 0.65rem;
+  }
+
+  h2 em { font-style: italic; color: var(--marigold-lt); }
+
+  .section-intro {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.35);
+    max-width: 48ch;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* ═══════════════════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════════════════ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .hero-image { position: absolute; inset: 0; }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.92) 0%, rgba(26,26,24,0.25) 35%, transparent 65%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: var(--sp-lg) var(--sp-md);
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--marigold);
+  }
+
+  .hero h1 {
+    font-family: var(--f-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 1.25rem;
+    max-width: 14ch;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--marigold-lt); }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.5);
+    max-width: 38ch;
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--marigold);
+    color: var(--ink);
+    padding: 0.8rem 1.75rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--marigold-lt); transform: translateY(-1px); }
+
+  .btn-ghost {
+    color: rgba(255,255,255,0.55);
+    padding: 0.8rem 0;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-ghost:hover { color: var(--white); border-color: var(--white); }
+
+  /* ═══════════════════════════════════════════════════════
+     FROM THE ARCHIVE (Featured Evidence)
+     ═══════════════════════════════════════════════════════ */
+  .archive-featured { background: var(--ink); }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .featured-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 380px;
+    background: rgba(255,255,255,0.02);
+    transition: background 0.2s;
+  }
+
+  .featured-card:hover { background: rgba(255,255,255,0.04); }
+
+  .featured-card .ph { position: absolute; inset: 0; opacity: 0.7; transition: opacity 0.3s; }
+  .featured-card:hover .ph { opacity: 1; }
+
+  .featured-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.92) 0%, rgba(26,26,24,0.15) 50%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem;
+  }
+
+  .featured-type {
+    font-family: var(--f-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--marigold-lt);
+    margin-bottom: 0.4rem;
+  }
+
+  .featured-title {
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 0.4rem;
+  }
+
+  .featured-meta {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.45);
+  }
+
+  .featured-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.2rem;
+    color: var(--white);
+    opacity: 0.15;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .featured-card:hover .featured-arrow { opacity: 1; color: var(--marigold); }
+
+  /* ═══════════════════════════════════════════════════════
+     VISUAL FEED (Masonry)
+     ═══════════════════════════════════════════════════════ */
+  .feed { background: var(--ink); }
+
+  .masonry {
+    columns: 3;
+    column-gap: 1.5px;
+  }
+
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1.5px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .masonry-item .ph { min-height: 260px; }
+  .masonry-item.tall .ph   { min-height: 400px; }
+  .masonry-item.short .ph  { min-height: 200px; }
+
+  .masonry-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+  }
+
+  .masonry-item:hover .masonry-overlay { opacity: 1; }
+
+  .masonry-type {
+    font-family: var(--f-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--marigold-lt);
+    margin-bottom: 0.3rem;
+  }
+
+  .masonry-title {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 0.25rem;
+  }
+
+  .masonry-item.featured .masonry-title { font-size: 1.35rem; font-weight: 300; }
+
+  .masonry-location {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.45);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .masonry-location::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--marigold);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     COMMUNITY MOMENTS
+     ═══════════════════════════════════════════════════════ */
+  .moments { background: var(--earth-dk); }
+
+  .moments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .moment-card {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .moment-card:hover { background: rgba(255,255,255,0.05); }
+
+  .moment-thumb { aspect-ratio: 1; position: relative; overflow: hidden; }
+  .moment-thumb .ph { position: absolute; inset: 0; min-height: 90px; }
+  .moment-thumb .ph::before { background: linear-gradient(135deg, var(--earth-dk), var(--earth)); }
+  .moment-thumb .ph-type { font-size: 0.4rem; letter-spacing: 0.12em; }
+  .moment-thumb .ph-title { font-size: 0.55rem; max-width: 8ch; }
+
+  .moment-info {
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .moment-time {
+    font-family: var(--f-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.55;
+    margin-bottom: 0.25rem;
+  }
+
+  .moment-action {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.35;
+  }
+
+  .moment-action strong { color: var(--white); font-weight: 500; }
+
+  .moment-tag {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 0.45rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.35rem;
+    border-radius: 1px;
+    margin-top: 0.4rem;
+  }
+
+  .moment-tag.workshop { background: rgba(122,154,130,0.12); color: var(--sage); }
+  .moment-tag.story    { background: rgba(212,148,28,0.12); color: var(--marigold-lt); }
+  .moment-tag.research { background: rgba(184,90,50,0.12); color: var(--clay-lt); }
+
+  /* ═══════════════════════════════════════════════════════
+     PLACES
+     ═══════════════════════════════════════════════════════ */
+  .places { background: var(--ink); }
+
+  .places-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 260px);
+    gap: 1.5px;
+  }
+
+  .place-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .place-card:first-child { grid-column: span 2; grid-row: span 2; }
+
+  .place-card .ph { position: absolute; inset: 0; }
+  .place-card .ph::before { background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%); }
+
+  .place-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.88) 0%, transparent 55%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    transition: background 0.3s;
+  }
+
+  .place-card:hover .place-overlay {
+    background: linear-gradient(to top, rgba(26,26,24,0.95) 0%, rgba(26,26,24,0.25) 55%);
+  }
+
+  .place-name {
+    font-family: var(--f-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+  }
+
+  .place-card:first-child .place-name { font-size: 1.8rem; font-weight: 300; }
+
+  .place-stats {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 0.4rem;
+  }
+
+  .place-villages {
+    font-family: var(--f-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .place-card:hover .place-villages { opacity: 1; transform: translateY(0); }
+
+  .place-villages span {
+    display: inline-block;
+    padding: 0.12rem 0.4rem;
+    background: rgba(255,255,255,0.05);
+    border-radius: 1px;
+    margin: 0.12rem 0.2rem 0.12rem 0;
+  }
+
+  .place-arrow {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    font-size: 1.1rem;
+    color: var(--white);
+    opacity: 0.15;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .place-card:hover .place-arrow { opacity: 1; color: var(--marigold); }
+
+  /* ═══════════════════════════════════════════════════════
+     TIMELINE — HORIZONTAL
+     ═══════════════════════════════════════════════════════ */
+  .timeline-h { background: var(--earth-dk); }
+
+  .timeline-h-scroll {
+    display: flex;
+    gap: 1.5px;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .timeline-h-scroll::-webkit-scrollbar { height: 3px; }
+  .timeline-h-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
+  .timeline-h-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+  .tl-h-card {
+    flex: 0 0 300px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 380px;
+    scroll-snap-align: start;
+  }
+
+  .tl-h-card .ph { position: absolute; inset: 0; }
+  .tl-h-card .ph::before { background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%); }
+
+  .tl-h-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.92) 0%, transparent 45%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.75rem;
+  }
+
+  .tl-h-year {
+    font-family: var(--f-display);
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--marigold-lt);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+    opacity: 0.55;
+  }
+
+  .tl-h-title {
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.35rem;
+  }
+
+  .tl-h-desc {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.55;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     TIMELINE — VERTICAL
+     ═══════════════════════════════════════════════════════ */
+  .timeline-v { background: var(--ink); }
+
+  .tl-v-track {
+    position: relative;
+    padding-left: 3rem;
+    max-width: 700px;
+  }
+
+  .tl-v-track::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--earth);
+    opacity: 0.12;
+  }
+
+  .tl-v-event {
+    position: relative;
+    padding: 0 0 2.5rem;
+  }
+
+  .tl-v-event::before {
+    content: '';
+    position: absolute;
+    left: -3rem;
+    top: 0.45rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--earth);
+    border: 2px solid var(--ink);
+  }
+
+  .tl-v-image {
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    margin-bottom: 1.25rem;
+    border-radius: var(--radius);
+  }
+
+  .tl-v-image .ph { position: absolute; inset: 0; }
+  .tl-v-image .ph::before { background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%); }
+
+  .tl-v-year {
+    font-family: var(--f-display);
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--marigold-lt);
+    margin-bottom: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .tl-v-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .tl-v-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.6;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     PARTICIPATE
+     ═══════════════════════════════════════════════════════ */
+  .participate { background: var(--ink); }
+
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .path-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 200px;
+    background: rgba(255,255,255,0.02);
+    transition: background 0.2s;
+  }
+
+  .path-card:hover { background: rgba(255,255,255,0.04); }
+
+  .path-card .ph { position: absolute; inset: 0; opacity: 0.12; transition: opacity 0.3s; }
+  .path-card:hover .ph { opacity: 0.25; }
+
+  .path-content {
+    position: relative;
+    z-index: 1;
+    padding: 1.75rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .path-icon { font-size: 1.3rem; margin-bottom: 0.6rem; opacity: 0.55; }
+
+  .path-title {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+  }
+
+  .path-desc {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.5;
+    margin-bottom: 0.85rem;
+  }
+
+  .path-cta {
+    font-family: var(--f-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.45;
+    transition: opacity 0.2s;
+  }
+
+  .path-card:hover .path-cta { opacity: 1; }
+
+  /* ═══════════════════════════════════════════════════════
+     CTA BAND
+     ═══════════════════════════════════════════════════════ */
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    padding: var(--sp-xl) var(--sp-md);
+  }
+
+  .cta-band .ph { position: absolute; inset: 0; }
+  .cta-band .ph::before { background: linear-gradient(135deg, var(--marigold) 0%, #b87a14 100%); }
+  .cta-band .ph::after { display: none; }
+  .cta-band .ph-type { color: rgba(26,26,24,0.15); }
+  .cta-band .ph-type::before, .cta-band .ph-type::after { background: rgba(26,26,24,0.12); }
+  .cta-band .ph-title { color: rgba(26,26,24,0.12); }
+
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .cta-content h2 {
+    font-family: var(--f-display);
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+    font-weight: 300;
+    color: var(--ink);
+    max-width: 34ch;
+    margin-bottom: 0;
+  }
+
+  .cta-content h2 em { font-style: italic; color: var(--earth); }
+
+  .btn-dark {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.9rem 2.25rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+
+  .btn-dark:hover { background: var(--earth); }
+
+  /* ═══════════════════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════════════════ */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: var(--sp-lg) var(--sp-md);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .footer-brand .nav-logo { font-size: 1.2rem; display: block; margin-bottom: 0.75rem; }
+  .footer-tagline { font-size: 0.82rem; line-height: 1.6; max-width: 28ch; color: rgba(255,255,255,0.28); }
+
+  .footer-col h4 {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.18);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.55rem; }
+  .footer-col a {
+    text-decoration: none;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.82rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--marigold); }
+
+  .footer-bottom {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 1rem var(--sp-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    color: rgba(255,255,255,0.12);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     SCROLL ANIMATIONS
+     ═══════════════════════════════════════════════════════ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .hero-content > * { animation: fadeUp 0.55s var(--ease) both; }
+  .hero-eyebrow  { animation-delay: 0.2s; }
+  .hero h1       { animation-delay: 0.3s; }
+  .hero-sub      { animation-delay: 0.4s; }
+  .hero-actions  { animation-delay: 0.5s; }
+
+  /* ═══════════════════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .masonry { columns: 2; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .places-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .place-card:first-child { grid-column: span 2; }
+    .paths-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { grid-template-columns: 1fr 1fr; }
+    .lb-prev { left: 0.5rem; }
+    .lb-next { right: 0.5rem; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+    .masonry { columns: 1; }
+    .places-grid { grid-template-columns: 1fr; }
+    .place-card:first-child { grid-column: span 1; }
+    .paths-grid { grid-template-columns: 1fr; }
+    .moments-grid { grid-template-columns: 1fr; }
+    .cta-content { flex-direction: column; text-align: center; }
+    footer { grid-template-columns: 1fr; }
+    .tl-h-card { flex: 0 0 260px; min-height: 320px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAV
+     ═══════════════════════════════════════════════════════ -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">Digi<span>Dhaara</span></a>
+  <ul class="nav-links">
+    <li><a href="#archive">Archive</a></li>
+    <li><a href="#feed">Feed</a></li>
+    <li><a href="#places">Places</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#contribute" class="nav-cta">Contribute</a></li>
+  </ul>
+  <button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     LIGHTBOX
+     ═══════════════════════════════════════════════════════ -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-inner">
+    <span class="lb-counter" id="lbCounter"></span>
+    <button class="lb-close" aria-label="Close">&times;</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">&#8592;</button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next">&#8594;</button>
+    <div id="lbImage"></div>
+    <div class="lb-info">
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-meta" id="lbMeta"></div>
+      <div class="lb-context" id="lbContext"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIONS (rendered by JS from archive)
+     ═══════════════════════════════════════════════════════ -->
+<section class="hero" id="home"></section>
+<section class="archive-featured" id="archive"></section>
+<section class="feed" id="feed"></section>
+<section class="moments" id="moments"></section>
+<section class="places" id="places"></section>
+<section class="timeline-h" id="timeline"></section>
+<section class="timeline-v" id="timeline-v"></section>
+<section class="participate" id="contribute"></section>
+<div class="cta-band"></div>
+<footer></footer>
+<div class="footer-bottom"></div>
+
+<script>
+/* ═════════════════════════════════════════════════════════
+   ARCHIVE ENGINE — Regional Community Memory System
+   ═════════════════════════════════════════════════════════
+
+   Architecture:
+   - ArchiveObjects are the primary entities (images, stories, places, workshops, people, research)
+   - Relationships connect objects (documented_at, occurred_in, participated_in, references, analyzes)
+   - All views (homepage, feed, timeline, places) are generated from the archive
+   - One image → appears everywhere via relationships, no duplication
+
+   ═════════════════════════════════════════════════════════ */
+
+const ARCHIVE = {
+  objects: [
+    // ── IMAGES (Evidence) ──────────────────────────────
+    { id: "img-001", type: "image", imageType: "landscape", title: "Himalayan Landscape, Kumaon", caption: "Uttarakhand Hills", location: "kumaon", date: "2026-03", photographer: "DigiDhaara", tags: ["himalaya", "landscape"] },
+    { id: "img-002", type: "image", imageType: "workshop", title: "Digital Literacy Workshop, Takula", caption: "42 women learning smartphone basics", location: "takula", date: "2026-03", photographer: "DigiDhaara", tags: ["workshop", "digital-literacy", "women"] },
+    { id: "img-003", type: "image", imageType: "workshop", title: "Hands-on Smartphone Training", caption: "Takula Village, Day 2", location: "takula", date: "2026-03", photographer: "DigiDhaara", tags: ["workshop", "training"] },
+    { id: "img-004", type: "image", imageType: "workshop", title: "Group Discussion, Takula", caption: "Community dialogue session", location: "takula", date: "2026-03", photographer: "DigiDhaara", tags: ["workshop", "dialogue"] },
+    { id: "img-005", type: "image", imageType: "portrait", title: "Kaveri Didi", caption: "SHG Member, Takula", location: "takula", date: "2026-03", photographer: "DigiDhaara", tags: ["portrait", "participant"] },
+    { id: "img-006", type: "image", imageType: "portrait", title: "Women's Group, Takula", caption: "Post-workshop gathering", location: "takula", date: "2026-03", photographer: "DigiDhaara", tags: ["portrait", "group"] },
+    { id: "img-007", type: "image", imageType: "workshop", title: "Creativity Workshop, Almora", caption: "Waste to Art — 28 children", location: "almora", date: "2026-01", photographer: "DigiDhaara", tags: ["workshop", "creativity", "children"] },
+    { id: "img-008", type: "image", imageType: "workshop", title: "Financial Literacy, Mahila SHG", caption: "Opening bank accounts", location: "almora", date: "2026-02", photographer: "DigiDhaara", tags: ["workshop", "financial-literacy", "shg"] },
+    { id: "img-009", type: "image", imageType: "research", title: "Digital Confidence Study", caption: "Working paper documentation", location: "almora", date: "2026-02", photographer: "DigiDhaara", tags: ["research", "study"] },
+    { id: "img-010", type: "image", imageType: "landscape", title: "Almora District", caption: "Kumaon, Uttarakhand", location: "almora", date: "2026-01", photographer: "DigiDhaara", tags: ["landscape", "district"] },
+    { id: "img-011", type: "image", imageType: "landscape", title: "Nainital District", caption: "Lake region, Uttarakhand", location: "nainital", date: "2025-12", photographer: "DigiDhaara", tags: ["landscape", "district"] },
+    { id: "img-012", type: "image", imageType: "landscape", title: "Kasar Devi", caption: "Creative storytelling circle", location: "kasar-devi", date: "2025-11", photographer: "DigiDhaara", tags: ["landscape", "storytelling"] },
+    { id: "img-013", type: "image", imageType: "portrait", title: "SHG Meeting, Almora", caption: "Women taking digital minutes", location: "almora", date: "2026-02", photographer: "DigiDhaara", tags: ["portrait", "shg", "meeting"] },
+    { id: "img-014", type: "image", imageType: "workshop", title: "Oral History Recording", caption: "Voices from the Hills — Episode 1", location: "almora", date: "2026-01", photographer: "DigiDhaara", tags: ["oral-history", "recording"] },
+    { id: "img-015", type: "image", imageType: "portrait", title: "Women's Agency Pilot", caption: "15 women, leadership training", location: "almora", date: "2025-12", photographer: "DigiDhaara", tags: ["portrait", "leadership", "pilot"] },
+    { id: "img-016", type: "image", imageType: "landscape", title: "Pithoragarh District", caption: "Eastern Uttarakhand", location: "pithoragarh", date: "2025-10", photographer: "DigiDhaara", tags: ["landscape", "district"] },
+    { id: "img-017", type: "image", imageType: "landscape", title: "Champawat District", caption: "Southern Uttarakhand", location: "champawat", date: "2025-09", photographer: "DigiDhaara", tags: ["landscape", "district"] },
+    { id: "img-018", type: "image", imageType: "workshop", title: "First Workshop, Takula 2024", caption: "15 women, digital literacy begins", location: "takula", date: "2024-06", photographer: "DigiDhaara", tags: ["workshop", "first", "milestone"] },
+    { id: "img-019", type: "image", imageType: "landscape", title: "Program Expansion, Almora", caption: "Multiple villages, 2025", location: "almora", date: "2025-06", photographer: "DigiDhaara", tags: ["landscape", "expansion"] },
+    { id: "img-020", type: "image", imageType: "research", title: "Living Archive Launch", caption: "Open, searchable, growing", location: "almora", date: "2026-03", photographer: "DigiDhaara", tags: ["research", "archive", "milestone"] },
+
+    // ── STORIES ────────────────────────────────────────
+    { id: "story-001", type: "story", title: "Three Days in Takula", summary: "How digital literacy became community agency", heroImage: "img-002", gallery: ["img-003", "img-004", "img-005"], location: "takula", date: "2026-03", featured: true },
+    { id: "story-002", type: "story", title: "Kaveri Didi's First UPI Transaction", summary: "From not knowing apps to running a WhatsApp sales channel", heroImage: "img-005", gallery: ["img-006"], location: "takula", date: "2026-03", featured: true },
+    { id: "story-003", type: "story", title: "Waste to Art: Creativity as Survival", heroImage: "img-007", gallery: [], location: "almora", date: "2026-01" },
+    { id: "story-004", type: "story", title: "The SHG That Went Digital", summary: "Taking meeting minutes on a shared phone", heroImage: "img-013", gallery: [], location: "almora", date: "2026-02" },
+    { id: "story-005", type: "story", title: "Voices from the Hills", summary: "Oral history recording begins", heroImage: "img-014", gallery: [], location: "almora", date: "2026-01" },
+    { id: "story-006", type: "story", title: "Creative Storytelling at Kasar Devi", heroImage: "img-012", gallery: [], location: "kasar-devi", date: "2025-11" },
+    { id: "story-007", type: "story", title: "Building Leaders from Within", summary: "Women's Agency pilot program", heroImage: "img-015", gallery: [], location: "almora", date: "2025-12" },
+    { id: "story-008", type: "story", title: "Opening Bank Accounts, Opening Doors", heroImage: "img-008", gallery: [], location: "almora", date: "2026-02" },
+
+    // ── PLACES ─────────────────────────────────────────
+    { id: "almora", type: "place", name: "Almora", heroImage: "img-010", gallery: ["img-007", "img-008", "img-013"], villages: ["Takula", "Almora Town", "Dwarahat", "Ranikhet", "Someshwar"], storyCount: 12, workshopCount: 5, researchCount: 3 },
+    { id: "nainital", type: "place", name: "Nainital", heroImage: "img-011", gallery: [], villages: ["Haldwani", "Ramnagar", "Bhimtal"], storyCount: 4, workshopCount: 2, researchCount: 1 },
+    { id: "pithoragarh", type: "place", name: "Pithoragarh", heroImage: "img-016", gallery: [], villages: ["Pithoragarh Town", "Didihat"], storyCount: 2, workshopCount: 1, researchCount: 0 },
+    { id: "champawat", type: "place", name: "Champawat", heroImage: "img-017", gallery: [], villages: ["Champawat Town", "Lohaghat"], storyCount: 1, workshopCount: 0, researchCount: 0 },
+    { id: "kasar-devi", type: "place", name: "Kasar Devi", heroImage: "img-012", gallery: [], villages: ["Storytelling Circle", "Art Workshop"], storyCount: 3, workshopCount: 2, researchCount: 0 },
+
+    // ── WORKSHOPS ──────────────────────────────────────
+    { id: "workshop-001", type: "workshop", title: "Digital Literacy — Takula", program: "digital-literacy", coverImage: "img-002", gallery: ["img-003", "img-004"], location: "takula", date: "2026-03", participants: 42 },
+    { id: "workshop-002", type: "workshop", title: "Financial Literacy — Mahila SHG", program: "financial-literacy", coverImage: "img-008", gallery: ["img-013"], location: "almora", date: "2026-02", participants: 28 },
+    { id: "workshop-003", type: "workshop", title: "Creativity Workshop — Waste to Art", program: "creativity", coverImage: "img-007", gallery: [], location: "almora", date: "2026-01", participants: 28 },
+    { id: "workshop-004", type: "workshop", title: "Women's Agency Pilot", program: "womens-agency", coverImage: "img-015", gallery: [], location: "almora", date: "2025-12", participants: 15 },
+    { id: "workshop-005", type: "workshop", title: "First Digital Literacy Series", program: "digital-literacy", coverImage: "img-018", gallery: [], location: "takula", date: "2024-06", participants: 15 },
+
+    // ── PEOPLE ─────────────────────────────────────────
+    { id: "person-001", type: "person", name: "Kaveri Didi", role: "SHG Member", portrait: "img-005", location: "takula" },
+    { id: "person-002", type: "person", name: "Priya S.", role: "Volunteer — Documentary Photography", portrait: "img-006", location: "almora" },
+    { id: "person-003", type: "person", name: "Anita Devi", role: "SHG Leader", portrait: "img-013", location: "almora" },
+    { id: "person-004", type: "person", name: "Ramesh B.", role: "Community Facilitator", portrait: "img-004", location: "takula" },
+    { id: "person-005", type: "person", name: "Meena K.", role: "Workshop Participant", portrait: "img-015", location: "almora" },
+
+    // ── RESEARCH ───────────────────────────────────────
+    { id: "research-001", type: "research", title: "Digital Confidence in Rural SHGs", coverImage: "img-009", date: "2026-02", status: "published" },
+    { id: "research-002", type: "research", title: "Creativity as Critical Thinking", coverImage: "img-007", date: "2026-01", status: "published" },
+    { id: "research-003", type: "research", title: "SHG Impact Study", coverImage: "img-013", date: "2026-03", status: "in-progress" },
+
+    // ── TIMELINE ───────────────────────────────────────
+    { id: "tl-2024", type: "timeline", year: "2024", title: "First Workshop Series", desc: "Digital literacy workshops began in Takula village with 15 women. The seed of everything that followed.", image: "img-018" },
+    { id: "tl-2025a", type: "timeline", year: "2025", title: "Women's Digital Literacy Program", desc: "Expanded to financial literacy, creativity workshops, and SHG engagement across Almora district.", image: "img-019" },
+    { id: "tl-2025b", type: "timeline", year: "2025", title: "Village Story Collection Begins", desc: "Started documenting individual stories, field notes, and workshop outcomes systematically.", image: "img-012" },
+    { id: "tl-2026", type: "timeline", year: "2026", title: "Research Publication & Living Archive", desc: "First research papers published. Platform transforms into a living community archive — open, searchable, growing.", image: "img-020" },
+  ],
+
+  relationships: [
+    // Image → Workshop (documented_at)
+    { source: "img-002", target: "workshop-001", type: "documented_at" },
+    { source: "img-003", target: "workshop-001", type: "documented_at" },
+    { source: "img-004", target: "workshop-001", type: "documented_at" },
+    { source: "img-008", target: "workshop-002", type: "documented_at" },
+    { source: "img-013", target: "workshop-002", type: "documented_at" },
+    { source: "img-007", target: "workshop-003", type: "documented_at" },
+    { source: "img-015", target: "workshop-004", type: "documented_at" },
+    { source: "img-018", target: "workshop-005", type: "documented_at" },
+
+    // Workshop → Place (occurred_in)
+    { source: "workshop-001", target: "takula", type: "occurred_in" },
+    { source: "workshop-002", target: "almora", type: "occurred_in" },
+    { source: "workshop-003", target: "almora", type: "occurred_in" },
+    { source: "workshop-004", target: "almora", type: "occurred_in" },
+    { source: "workshop-005", target: "takula", type: "occurred_in" },
+
+    // Person → Workshop (participated_in)
+    { source: "person-001", target: "workshop-001", type: "participated_in" },
+    { source: "person-003", target: "workshop-002", type: "participated_in" },
+    { source: "person-004", target: "workshop-001", type: "facilitated" },
+    { source: "person-005", target: "workshop-004", type: "participated_in" },
+
+    // Story → Workshop (references)
+    { source: "story-001", target: "workshop-001", type: "references" },
+    { source: "story-002", target: "workshop-001", type: "references" },
+    { source: "story-003", target: "workshop-003", type: "references" },
+    { source: "story-004", target: "workshop-002", type: "references" },
+    { source: "story-005", target: "workshop-001", type: "references" },
+    { source: "story-007", target: "workshop-004", type: "references" },
+    { source: "story-008", target: "workshop-002", type: "references" },
+
+    // Research → Story (analyzes)
+    { source: "research-001", target: "story-001", type: "analyzes" },
+    { source: "research-002", target: "story-003", type: "analyzes" },
+    { source: "research-003", target: "story-004", type: "analyzes" },
+
+    // Image → Place (depicts)
+    { source: "img-010", target: "almora", type: "depicts" },
+    { source: "img-011", target: "nainital", type: "depicts" },
+    { source: "img-016", target: "pithoragarh", type: "depicts" },
+    { source: "img-017", target: "champawat", type: "depicts" },
+    { source: "img-012", target: "kasar-devi", type: "depicts" },
+
+    // Image → Timeline (evidence_of)
+    { source: "img-018", target: "tl-2024", type: "evidence_of" },
+    { source: "img-019", target: "tl-2025a", type: "evidence_of" },
+    { source: "img-012", target: "tl-2025b", type: "evidence_of" },
+    { source: "img-020", target: "tl-2026", type: "evidence_of" },
+
+    // Story → Place (set_in)
+    { source: "story-001", target: "takula", type: "set_in" },
+    { source: "story-002", target: "takula", type: "set_in" },
+    { source: "story-003", target: "almora", type: "set_in" },
+    { source: "story-004", target: "almora", type: "set_in" },
+    { source: "story-005", target: "almora", type: "set_in" },
+    { source: "story-006", target: "kasar-devi", type: "set_in" },
+    { source: "story-007", target: "almora", type: "set_in" },
+    { source: "story-008", target: "almora", type: "set_in" },
+  ]
+};
+
+/* ═══════════════════════════════════════════════════════
+   ARCHIVE ENGINE — Query Layer
+   ═══════════════════════════════════════════════════════ */
+const Archive = {
+  get(id) { return ARCHIVE.objects.find(o => o.id === id); },
+
+  byType(type) { return ARCHIVE.objects.filter(o => o.type === type); },
+
+  imagesFor(entityId) {
+    return ARCHIVE.relationships
+      .filter(r => r.target === entityId && r.type === 'documented_at')
+      .map(r => this.get(r.source))
+      .filter(Boolean);
+  },
+
+  storiesForPlace(placeId) {
+    return ARCHIVE.relationships
+      .filter(r => r.target === placeId && r.type === 'set_in')
+      .map(r => this.get(r.source))
+      .filter(Boolean);
+  },
+
+  workshopsForPlace(placeId) {
+    return ARCHIVE.relationships
+      .filter(r => r.target === placeId && r.type === 'occurred_in')
+      .map(r => this.get(r.source))
+      .filter(Boolean);
+  },
+
+  relatedTo(imageId) {
+    const rels = ARCHIVE.relationships.filter(r => r.source === imageId);
+    return rels.map(r => ({ entity: this.get(r.target), relation: r.type })).filter(x => x.entity);
+  },
+
+  featuredStories() { return this.byType('story').filter(s => s.featured); },
+
+  feed() {
+    const stories = this.byType('story').map(s => ({ ...s, feedType: 'story' }));
+    const workshops = this.byType('workshop').map(w => ({ ...w, feedType: 'workshop' }));
+    return [...stories, ...workshops].sort((a, b) => b.date.localeCompare(a.date));
+  },
+
+  moments() {
+    return [
+      { time: "2 hours ago", action: "<strong>Field Note</strong> added from Takula workshop", tag: "workshop", image: "img-003" },
+      { time: "5 hours ago", action: "<strong>Story Published:</strong> Kaveri Didi's First UPI Transaction", tag: "story", image: "img-005" },
+      { time: "2 days ago", action: "<strong>Workshop Conducted:</strong> Financial Literacy — Mahila SHG", tag: "workshop", image: "img-008" },
+      { time: "4 days ago", action: "<strong>Research Uploaded:</strong> Digital Confidence in Rural SHGs", tag: "research", image: "img-009" },
+      { time: "1 week ago", action: "<strong>Oral History Recorded:</strong> Voices from the Hills — Episode 1", tag: "story", image: "img-014" },
+      { time: "2 weeks ago", action: "<strong>Toolkit Published:</strong> Smartphone Basics for First-Time Users", tag: "research", image: "img-009" },
+    ];
+  },
+
+  places() { return this.byType('place'); },
+  timeline() { return this.byType('timeline').sort((a, b) => a.year.localeCompare(b.year)); },
+  people() { return this.byType('person'); },
+  research() { return this.byType('research'); },
+};
+
+/* ═══════════════════════════════════════════════════════
+   RENDER ENGINE — Views from Archive
+   ═══════════════════════════════════════════════════════ */
+function ph(obj, extraClass = '') {
+  const t = obj.imageType || (obj.type === 'person' ? 'portrait' : obj.type === 'research' ? 'research' : 'workshop');
+  const status = obj.type === 'image' ? 'Photography Awaiting Upload' : obj.type === 'person' ? 'Portrait Pending' : 'Documentation Pending';
+  return `<div class="ph ${t} ${extraClass}">
+    <div class="ph-content">
+      <div class="ph-type">${obj.type === 'image' ? 'Field Documentation' : obj.type === 'story' ? 'Story' : obj.type === 'place' ? 'Place Documentation' : obj.type === 'workshop' ? 'Workshop Documentation' : obj.type === 'person' ? 'Community Portrait' : obj.type === 'research' ? 'Field Research' : 'Archive Object'}</div>
+      <div class="ph-title">${obj.title || obj.name || ''}</div>
+      <div class="ph-meta">${obj.caption || obj.location || ''}${obj.date ? ' · ' + obj.date : ''}</div>
+      <div class="ph-status">${status}</div>
+    </div>
+  </div>`;
+}
+
+function renderHero() {
+  const hero = Archive.get('img-001');
+  document.getElementById('home').innerHTML = `
+    <div class="hero-image">${ph(hero, 'hero-ph')}</div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Regional Community Archive · Uttarakhand</div>
+      <h1>Stories from the <em>hills</em> of Uttarakhand</h1>
+      <p class="hero-sub">A living archive of people, places, workshops, and research — accumulating through community action across the Himalayas.</p>
+      <div class="hero-actions">
+        <a href="#archive" class="btn-primary">Explore the Archive →</a>
+        <a href="#contribute" class="btn-ghost">Find your path</a>
+      </div>
+    </div>`;
+}
+
+function renderFeatured() {
+  const featured = Archive.featuredStories();
+  const html = featured.map(s => {
+    const img = Archive.get(s.heroImage);
+    return `<div class="featured-card" data-gallery="${s.gallery.join(',')}" data-hero="${s.heroImage}" data-title="${s.title}" data-meta="${s.location} · ${s.date}">
+      ${ph(img)}
+      <div class="featured-overlay">
+        <div class="featured-type">From the Archive</div>
+        <div class="featured-title">${s.title}</div>
+        <div class="featured-meta">${s.summary || ''} · ${s.location} · ${s.date}</div>
+      </div>
+      <div class="featured-arrow">→</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('archive').innerHTML = `
+    <div class="container">
+      <div class="section-label">From the Archive</div>
+      <h2>Evidence of <em>community life</em></h2>
+      <p class="section-intro">Photographs, field notes, workshop moments, and oral histories — each piece of evidence connects to people, places, and work happening across Uttarakhand.</p>
+      <div class="featured-grid reveal">${html}</div>
+    </div>`;
+}
+
+function renderFeed() {
+  const feed = Archive.feed();
+  const sizes = ['tall', '', 'short', '', '', 'short', '', 'tall', ''];
+  const html = feed.map((item, i) => {
+    const img = Archive.get(item.heroImage || item.coverImage);
+    const size = sizes[i % sizes.length];
+    const isFeatured = item.featured ? ' featured' : '';
+    const gallery = item.gallery ? item.gallery.join(',') : '';
+    const heroImg = item.heroImage || item.coverImage;
+    return `<div class="masonry-item${size}${isFeatured}" data-gallery="${gallery}" data-hero="${heroImg}" data-title="${item.title}" data-meta="${item.location || ''} · ${item.date}">
+      ${ph(img)}
+      <div class="masonry-overlay">
+        <div class="masonry-type">${item.feedType === 'story' ? 'Story' : 'Workshop'}</div>
+        <div class="masonry-title">${item.title}</div>
+        <div class="masonry-location">${item.location || ''}${item.participants ? ' · ' + item.participants + ' participants' : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('feed').innerHTML = `
+    <div class="container">
+      <div class="section-label">Visual Feed</div>
+      <h2>Stories that <em>accumulate</em></h2>
+      <p class="section-intro">Every image is evidence. Click to explore the full context — the people, the place, the workshop, the research behind it.</p>
+      <div class="masonry reveal">${html}</div>
+    </div>`;
+}
+
+function renderMoments() {
+  const moments = Archive.moments();
+  const html = moments.map(m => {
+    const img = Archive.get(m.image);
+    return `<div class="moment-card" data-gallery="" data-hero="${m.image}" data-title="${m.action.replace(/<[^>]*>/g, '')}" data-meta="">
+      <div class="moment-thumb">${ph(img)}</div>
+      <div class="moment-info">
+        <div class="moment-time">${m.time}</div>
+        <div class="moment-action">${m.action}</div>
+        <span class="moment-tag ${m.tag}">${m.tag}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('moments').innerHTML = `
+    <div class="container">
+      <div class="section-label">Community Pulse</div>
+      <h2>The archive is <em>alive</em></h2>
+      <p class="section-intro">Recent activity with visual documentation. Every entry is a real moment captured in the field.</p>
+      <div class="moments-grid reveal">${html}</div>
+    </div>`;
+}
+
+function renderPlaces() {
+  const places = Archive.places();
+  const html = places.map(p => {
+    const img = Archive.get(p.heroImage);
+    const villages = p.villages.map(v => `<span>${v}</span>`).join('');
+    return `<div class="place-card" data-gallery="${p.gallery.join(',')}" data-hero="${p.heroImage}" data-title="${p.name}" data-meta="${p.storyCount} stories · ${p.workshopCount} workshops">
+      ${ph(img)}
+      <div class="place-overlay">
+        <div class="place-name">${p.name}</div>
+        <div class="place-stats">${p.storyCount} stories · ${p.workshopCount} workshops${p.researchCount ? ' · ' + p.researchCount + ' research' : ''}</div>
+        <div class="place-villages">${villages}</div>
+      </div>
+      <div class="place-arrow">→</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('places').innerHTML = `
+    <div class="container">
+      <div class="section-label">Geographic Memory</div>
+      <h2>Where the work <em>happens</em></h2>
+      <p class="section-intro">Every district holds villages. Every village holds stories. Explore through images.</p>
+      <div class="places-grid reveal">${html}</div>
+    </div>`;
+}
+
+function renderTimelineH() {
+  const events = Archive.timeline();
+  const html = events.map(e => {
+    const img = Archive.get(e.image);
+    return `<div class="tl-h-card" data-gallery="" data-hero="${e.image}" data-title="${e.title}" data-meta="${e.year}">
+      ${ph(img)}
+      <div class="tl-h-overlay">
+        <div class="tl-h-year">${e.year}</div>
+        <div class="tl-h-title">${e.title}</div>
+        <div class="tl-h-desc">${e.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('timeline').innerHTML = `
+    <div class="container">
+      <div class="section-label">Archive Timeline</div>
+      <h2>How the archive <em>grows</em></h2>
+      <p class="section-intro">Every year adds new visual layers. Scroll through the documentary history.</p>
+      <div class="timeline-h-scroll reveal">${html}</div>
+    </div>`;
+}
+
+function renderTimelineV() {
+  const events = Archive.timeline();
+  const html = events.map(e => {
+    const img = Archive.get(e.image);
+    return `<div class="tl-v-event">
+      <div class="tl-v-image">${ph(img)}</div>
+      <div class="tl-v-year">${e.year}</div>
+      <div class="tl-v-title">${e.title}</div>
+      <div class="tl-v-desc">${e.desc}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('timeline-v').innerHTML = `
+    <div class="container">
+      <div class="section-label">Detailed Timeline</div>
+      <h2>Year by <em>year</em></h2>
+      <p class="section-intro">A deeper look at how DigiDhaara's work has accumulated into a living record.</p>
+      <div class="tl-v-track reveal">${html}</div>
+    </div>`;
+}
+
+function renderParticipate() {
+  const paths = [
+    { icon: '🤝', title: 'Volunteer', desc: 'Join field workshops, support documentation, or contribute remotely.', cta: 'See Opportunities →', img: 'img-003' },
+    { icon: '🏛️', title: 'Partner', desc: 'Institutional partnerships with schools, NGOs, and government bodies.', cta: 'Explore Partnerships →', img: 'img-010' },
+    { icon: '🔬', title: 'Research', desc: 'Access our archive, collaborate on studies, or publish with us.', cta: 'View Research →', img: 'img-009' },
+    { icon: '💛', title: 'Donate', desc: 'Fund workshops, toolkits, or community documentation projects.', cta: 'See Where It Goes →', img: 'img-005' },
+    { icon: '🎨', title: 'Contribute Skills', desc: 'Design, photography, writing, translation, development — all needed.', cta: 'Match Your Skills →', img: 'img-007' },
+    { icon: '📷', title: 'Document Stories', desc: 'Help us capture and publish community stories from the field.', cta: 'Learn How →', img: 'img-014' },
+  ];
+
+  const html = paths.map(p => {
+    const img = Archive.get(p.img);
+    return `<div class="path-card">
+      ${ph(img)}
+      <div class="path-content">
+        <div class="path-icon">${p.icon}</div>
+        <div class="path-title">${p.title}</div>
+        <p class="path-desc">${p.desc}</p>
+        <div class="path-cta">${p.cta}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('contribute').innerHTML = `
+    <div class="container">
+      <div class="section-label">Ways to Participate</div>
+      <h2>Find your <em>entry point</em></h2>
+      <p class="section-intro">Every path leads somewhere concrete. Pick one that matches your skills and interests.</p>
+      <div class="paths-grid reveal">${html}</div>
+    </div>`;
+}
+
+function renderCTA() {
+  document.querySelector('.cta-band').innerHTML = `
+    <div class="ph"><div class="ph-content"><div class="ph-type">Call to Action</div><div class="ph-title">Community Participation</div></div></div>
+    <div class="cta-content">
+      <h2>Ready to become part of the <em>archive</em>?</h2>
+      <a href="#contribute" class="btn-dark">Find Your Path →</a>
+    </div>`;
+}
+
+function renderFooter() {
+  document.querySelector('footer').innerHTML = `
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Digi<span style="color:var(--marigold)">Dhaara</span></a>
+      <p class="footer-tagline">A living community archive for Uttarakhand. Stories, research, workshops, and participation — documented through photography and narrative.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#archive">Archive</a></li>
+        <li><a href="#feed">Feed</a></li>
+        <li><a href="#places">Places</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Participate</h4>
+      <ul>
+        <li><a href="#contribute">Volunteer</a></li>
+        <li><a href="#">Partner</a></li>
+        <li><a href="#">Donate</a></li>
+        <li><a href="#">Contribute Skills</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Organisation</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Team</a></li>
+        <li><a href="#">Transparency</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>`;
+
+  document.querySelector('.footer-bottom').innerHTML = `
+    <span>© 2026 DigiDhaara Foundation · Section 8 Non-Profit · Uttarakhand, India</span>
+    <span>digidhaara.org</span>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIGHTBOX — Gallery, Keyboard, Touch, Context
+   ═══════════════════════════════════════════════════════ */
+const Lightbox = {
+  el: null,
+  gallery: [],
+  current: 0,
+  touchStartX: 0,
+
+  init() {
+    this.el = document.getElementById('lightbox');
+    document.querySelectorAll('[data-hero]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const hero = el.dataset.hero;
+        const galleryStr = el.dataset.gallery;
+        const gallery = galleryStr ? galleryStr.split(',').filter(Boolean) : [hero];
+        const idx = gallery.indexOf(hero);
+        this.open(gallery, idx >= 0 ? idx : 0);
+      });
+    });
+
+    document.querySelector('.lb-close').addEventListener('click', () => this.close());
+    document.getElementById('lbPrev').addEventListener('click', () => this.prev());
+    document.getElementById('lbNext').addEventListener('click', () => this.next());
+    this.el.addEventListener('click', (e) => { if (e.target === this.el) this.close(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (!this.el.classList.contains('active')) return;
+      if (e.key === 'Escape') this.close();
+      if (e.key === 'ArrowLeft') this.prev();
+      if (e.key === 'ArrowRight') this.next();
+    });
+
+    // Touch swipe
+    this.el.addEventListener('touchstart', (e) => { this.touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    this.el.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - this.touchStartX;
+      if (Math.abs(diff) > 50) {
+        diff > 0 ? this.prev() : this.next();
+      }
+    }, { passive: true });
+  },
+
+  open(gallery, index) {
+    this.gallery = gallery;
+    this.current = index;
+    this.el.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    this.render();
+  },
+
+  close() {
+    this.el.classList.remove('active');
+    document.body.style.overflow = '';
+  },
+
+  prev() {
+    if (this.gallery.length <= 1) return;
+    this.current = (this.current - 1 + this.gallery.length) % this.gallery.length;
+    this.render();
+  },
+
+  next() {
+    if (this.gallery.length <= 1) return;
+    this.current = (this.current + 1) % this.gallery.length;
+    this.render();
+  },
+
+  render() {
+    const img = Archive.get(this.gallery[this.current]);
+    if (!img) return;
+
+    document.getElementById('lbImage').innerHTML = ph(img);
+    document.getElementById('lbTitle').textContent = img.title;
+    document.getElementById('lbMeta').textContent = `${img.caption || ''}${img.location ? ' · ' + img.location : ''}${img.date ? ' · ' + img.date : ''}${img.photographer ? ' · ' + img.photographer : ''}`;
+    document.getElementById('lbCounter').textContent = this.gallery.length > 1 ? `${this.current + 1} of ${this.gallery.length}` : '';
+
+    // Context links
+    const related = Archive.relatedTo(img.id);
+    const contextEl = document.getElementById('lbContext');
+    if (related.length) {
+      contextEl.innerHTML = related.map(r => {
+        const label = r.entity.title || r.entity.name || r.entity.year;
+        const type = r.entity.type;
+        return `<a href="#">${label} <span style="opacity:0.5">(${type})</span></a>`;
+      }).join('');
+    } else {
+      contextEl.innerHTML = '';
+    }
+
+    // Nav visibility
+    document.getElementById('lbPrev').style.display = this.gallery.length > 1 ? 'flex' : 'none';
+    document.getElementById('lbNext').style.display = this.gallery.length > 1 ? 'flex' : 'none';
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Render all views from archive
+  renderHero();
+  renderFeatured();
+  renderFeed();
+  renderMoments();
+  renderPlaces();
+  renderTimelineH();
+  renderTimelineV();
+  renderParticipate();
+  renderCTA();
+  renderFooter();
+
+  // Init lightbox
+  Lightbox.init();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll
+  let lastScroll = 0, ticking = false;
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const current = window.scrollY;
+        nav.classList.toggle('scrolled', current > 60);
+        nav.classList.toggle('hidden', current > lastScroll && current > 200);
+        lastScroll = current;
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // Mobile menu
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const open = links.style.display === 'flex';
+      links.style.display = open ? 'none' : 'flex';
+      if (!open) {
+        Object.assign(links.style, {
+          position: 'absolute', top: '100%', left: '0', right: '0',
+          background: 'rgba(26,26,24,0.98)', flexDirection: 'column',
+          padding: '1rem 2rem', borderBottom: '1px solid rgba(255,255,255,0.06)', gap: '1rem'
+        });
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>

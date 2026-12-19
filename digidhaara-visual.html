@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiDhaara — Visual Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #1a1a18;
+    --earth:     #2d4a3e;
+    --earth-dk:  #1a3028;
+    --marigold:  #d4941c;
+    --marigold-lt: #e8b04a;
+    --clay:      #b85a32;
+    --paper:     #f5f2eb;
+    --paper-dk:  #e8e4db;
+    --sage:      #7a9a82;
+    --white:     #fafaf7;
+    --archive:   #c8c2b6;
+    --f-display: 'Fraunces', Georgia, serif;
+    --f-body:    'DM Sans', system-ui, sans-serif;
+    --f-mono:    'DM Mono', monospace;
+    --sp-xs: 0.5rem;
+    --sp-sm: 1rem;
+    --sp-md: 2rem;
+    --sp-lg: 4rem;
+    --sp-xl: 7rem;
+    --radius: 2px;
+    --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--f-body);
+    background: var(--ink);
+    color: var(--white);
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── PLACEHOLDER SYSTEM ────────────────────────────────── */
+  .placeholder {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 50%, #1a3a2e 100%);
+  }
+
+  .placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 41px);
+  }
+
+  .placeholder-content {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem;
+  }
+
+  .placeholder-type {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .placeholder-type::before,
+  .placeholder-type::after {
+    content: '';
+    width: 1rem;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  .placeholder-title {
+    font-family: var(--f-display);
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.3;
+    max-width: 16ch;
+    margin: 0 auto 0.5rem;
+  }
+
+  .placeholder-meta {
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.08em;
+  }
+
+  .placeholder-status {
+    font-family: var(--f-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.5;
+    margin-top: 1rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgba(212,148,28,0.2);
+    border-radius: 1px;
+  }
+
+  /* Landscape variant */
+  .placeholder.landscape::before {
+    background: linear-gradient(180deg, #1a2a24 0%, var(--earth-dk) 40%, #2a3a30 100%);
+  }
+
+  /* Portrait variant */
+  .placeholder.portrait::before {
+    background: linear-gradient(160deg, #2a2a28 0%, var(--earth) 100%);
+  }
+
+  /* Workshop variant */
+  .placeholder.workshop::before {
+    background: linear-gradient(135deg, var(--earth-dk) 0%, #1a3528 100%);
+  }
+
+  /* Research variant */
+  .placeholder.research::before {
+    background: linear-gradient(160deg, #2a2420 0%, #3a2a20 100%);
+  }
+
+  /* ── NAV ───────────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem var(--sp-md);
+    background: transparent;
+    transition: background 0.3s, transform 0.25s var(--ease);
+    will-change: transform;
+  }
+
+  nav.scrolled {
+    background: rgba(26,26,24,0.95);
+    backdrop-filter: blur(8px);
+  }
+
+  nav.hidden { transform: translateY(-100%); }
+
+  .nav-logo {
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--marigold); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  .nav-cta {
+    background: var(--marigold);
+    color: var(--ink) !important;
+    padding: 0.45rem 1.1rem !important;
+    border-radius: var(--radius);
+    opacity: 1 !important;
+    font-weight: 600 !important;
+  }
+
+  .nav-mobile-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  .nav-mobile-toggle span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--white);
+    margin: 5px 0;
+  }
+
+  /* ── HERO ──────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .hero-image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-image .placeholder::before {
+    background: linear-gradient(180deg, #1a2a24 0%, var(--earth-dk) 30%, #2a3a30 60%, #1a3028 100%);
+  }
+
+  .hero-image .placeholder::after {
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(212,148,28,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 60%, rgba(122,154,130,0.08) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.01) 60px, rgba(255,255,255,0.01) 61px);
+  }
+
+  .hero-image .placeholder-title {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    max-width: 24ch;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .hero-image .placeholder-type {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.2);
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.9) 0%, rgba(26,26,24,0.3) 40%, transparent 70%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: var(--sp-lg) var(--sp-md);
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--marigold);
+  }
+
+  .hero h1 {
+    font-family: var(--f-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    max-width: 14ch;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--marigold-lt);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.55);
+    max-width: 40ch;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--marigold);
+    color: var(--ink);
+    padding: 0.85rem 2rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--marigold-lt); transform: translateY(-1px); }
+
+  .btn-ghost {
+    color: rgba(255,255,255,0.6);
+    padding: 0.85rem 0;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-ghost:hover { color: var(--white); border-color: var(--white); }
+
+  /* ── SECTION SHARED ────────────────────────────────────── */
+  section { padding: var(--sp-xl) var(--sp-md); }
+
+  .section-label {
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--marigold);
+    opacity: 0.15;
+    max-width: 60px;
+  }
+
+  h2 {
+    font-family: var(--f-display);
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+  }
+
+  h2 em { font-style: italic; color: var(--marigold-lt); }
+
+  .section-intro {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.4);
+    max-width: 50ch;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* ── STORY FEED — MASONRY ──────────────────────────────── */
+  .story-feed { background: var(--ink); }
+
+  .masonry {
+    columns: 3;
+    column-gap: 1.5px;
+  }
+
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1.5px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    group: masonry;
+  }
+
+  .masonry-item .placeholder {
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+
+  .masonry-item.tall .placeholder { min-height: 420px; }
+  .masonry-item.short .placeholder { min-height: 220px; }
+  .masonry-item.wide .placeholder { min-height: 300px; }
+
+  .masonry-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+  }
+
+  .masonry-item:hover .masonry-overlay { opacity: 1; }
+
+  .masonry-type {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--marigold-lt);
+    margin-bottom: 0.4rem;
+  }
+
+  .masonry-title {
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 0.3rem;
+  }
+
+  .masonry-item.featured .masonry-title {
+    font-size: 1.5rem;
+    font-weight: 300;
+  }
+
+  .masonry-location {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .masonry-location::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--marigold);
+  }
+
+  /* ── PLACES — VISUAL GRID ──────────────────────────────── */
+  .places { background: var(--earth-dk); }
+
+  .places-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 280px);
+    gap: 1.5px;
+  }
+
+  .place-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .place-card:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .place-card .placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .place-card .placeholder::before {
+    background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%);
+  }
+
+  .place-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.85) 0%, transparent 60%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    transition: background 0.3s;
+  }
+
+  .place-card:hover .place-overlay {
+    background: linear-gradient(to top, rgba(26,26,24,0.95) 0%, rgba(26,26,24,0.3) 60%);
+  }
+
+  .place-name {
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .place-card:first-child .place-name {
+    font-size: 2rem;
+    font-weight: 300;
+  }
+
+  .place-stats {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 0.5rem;
+  }
+
+  .place-villages {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .place-card:hover .place-villages {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .place-villages span {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background: rgba(255,255,255,0.06);
+    border-radius: 1px;
+    margin: 0.15rem 0.25rem 0.15rem 0;
+  }
+
+  .place-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.2rem;
+    color: var(--white);
+    opacity: 0.2;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .place-card:hover .place-arrow {
+    opacity: 1;
+    color: var(--marigold);
+  }
+
+  /* ── PULSE — VISUAL FEED ───────────────────────────────── */
+  .pulse { background: var(--ink); }
+
+  .pulse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .pulse-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .pulse-item:hover { background: rgba(255,255,255,0.06); }
+
+  .pulse-thumb {
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pulse-thumb .placeholder {
+    position: absolute;
+    inset: 0;
+    min-height: 100px;
+  }
+
+  .pulse-thumb .placeholder::before {
+    background: linear-gradient(135deg, var(--earth-dk), var(--earth));
+  }
+
+  .pulse-thumb .placeholder-type {
+    font-size: 0.45rem;
+    letter-spacing: 0.15em;
+  }
+
+  .pulse-thumb .placeholder-title {
+    font-size: 0.65rem;
+    max-width: 10ch;
+  }
+
+  .pulse-info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .pulse-time {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.6;
+    margin-bottom: 0.3rem;
+  }
+
+  .pulse-action {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.4;
+  }
+
+  .pulse-action strong {
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .pulse-tag {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.4rem;
+    border-radius: 1px;
+    margin-top: 0.5rem;
+  }
+
+  .pulse-tag.workshop { background: rgba(122,154,130,0.15); color: var(--sage); }
+  .pulse-tag.story { background: rgba(212,148,28,0.15); color: var(--marigold-lt); }
+  .pulse-tag.research { background: rgba(184,90,50,0.15); color: var(--clay); }
+
+  /* ── PROGRAMS — VISUAL WORLDS ──────────────────────────── */
+  .worlds { background: var(--earth-dk); }
+
+  .worlds-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5px;
+  }
+
+  .world-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 320px;
+  }
+
+  .world-card .placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .world-card .placeholder::before {
+    background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%);
+  }
+
+  .world-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.9) 0%, rgba(26,26,24,0.2) 50%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem;
+    transition: background 0.3s;
+  }
+
+  .world-card:hover .world-overlay {
+    background: linear-gradient(to top, rgba(26,26,24,0.95) 0%, rgba(26,26,24,0.4) 50%, rgba(26,26,24,0.1) 100%);
+  }
+
+  .world-name {
+    font-family: var(--f-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .world-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    max-width: 35ch;
+  }
+
+  .world-stats {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .world-stat {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .world-stat strong {
+    display: block;
+    font-family: var(--f-display);
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--marigold-lt);
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+
+  .world-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.5rem;
+    color: var(--white);
+    opacity: 0.15;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .world-card:hover .world-arrow {
+    opacity: 1;
+    color: var(--marigold);
+  }
+
+  /* ── IMPACT — VISUAL EVIDENCE ──────────────────────────── */
+  .impact { background: var(--ink); }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .impact-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 280px;
+    background: rgba(255,255,255,0.02);
+    transition: background 0.2s;
+  }
+
+  .impact-card:hover { background: rgba(255,255,255,0.05); }
+
+  .impact-card .placeholder {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+  }
+
+  .impact-card:hover .placeholder { opacity: 0.5; }
+
+  .impact-content {
+    position: relative;
+    z-index: 1;
+    padding: 2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .impact-number {
+    font-family: var(--f-display);
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 300;
+    color: var(--marigold-lt);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .impact-label {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 1rem;
+  }
+
+  .impact-evidence {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: opacity 0.2s;
+  }
+
+  .impact-card:hover .impact-evidence { opacity: 1; }
+
+  /* ── TIMELINE — VISUAL ─────────────────────────────────── */
+  .timeline { background: var(--earth-dk); }
+
+  .timeline-visual {
+    display: flex;
+    gap: 1.5px;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+  }
+
+  .timeline-card {
+    flex: 0 0 320px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 400px;
+  }
+
+  .timeline-card .placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .timeline-card .placeholder::before {
+    background: linear-gradient(160deg, var(--earth-dk) 0%, var(--earth) 100%);
+  }
+
+  .timeline-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,26,24,0.9) 0%, transparent 50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem;
+  }
+
+  .timeline-year {
+    font-family: var(--f-display);
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--marigold-lt);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    opacity: 0.6;
+  }
+
+  .timeline-title {
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.6;
+  }
+
+  /* ── PARTICIPATE ───────────────────────────────────────── */
+  .participate { background: var(--ink); }
+
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.04);
+  }
+
+  .path-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 220px;
+    background: rgba(255,255,255,0.02);
+    transition: background 0.2s;
+  }
+
+  .path-card:hover { background: rgba(255,255,255,0.05); }
+
+  .path-card .placeholder {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    transition: opacity 0.3s;
+  }
+
+  .path-card:hover .placeholder { opacity: 0.3; }
+
+  .path-content {
+    position: relative;
+    z-index: 1;
+    padding: 2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .path-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.6;
+  }
+
+  .path-title {
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .path-desc {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .path-cta {
+    font-family: var(--f-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--marigold);
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .path-card:hover .path-cta { opacity: 1; }
+
+  /* ── CTA BAND ──────────────────────────────────────────── */
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    padding: var(--sp-xl) var(--sp-md);
+  }
+
+  .cta-band .placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cta-band .placeholder::before {
+    background: linear-gradient(135deg, var(--marigold) 0%, #b87a14 100%);
+  }
+
+  .cta-band .placeholder::after { display: none; }
+
+  .cta-band .placeholder-type { color: rgba(26,26,24,0.2); }
+  .cta-band .placeholder-type::before,
+  .cta-band .placeholder-type::after { background: rgba(26,26,24,0.15); }
+  .cta-band .placeholder-title { color: rgba(26,26,24,0.15); }
+
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .cta-content h2 {
+    font-family: var(--f-display);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 300;
+    color: var(--ink);
+    max-width: 36ch;
+    margin-bottom: 0;
+  }
+
+  .cta-content h2 em { font-style: italic; color: var(--earth); }
+
+  .btn-dark {
+    background: var(--ink);
+    color: var(--white);
+    padding: 1rem 2.5rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+
+  .btn-dark:hover { background: var(--earth); }
+
+  /* ── FOOTER ────────────────────────────────────────────── */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: var(--sp-lg) var(--sp-md);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .footer-brand .nav-logo { font-size: 1.3rem; display: block; margin-bottom: 1rem; }
+  .footer-tagline { font-size: 0.85rem; line-height: 1.65; max-width: 30ch; color: rgba(255,255,255,0.3); }
+
+  .footer-col h4 {
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.65rem; }
+  .footer-col a {
+    text-decoration: none;
+    color: rgba(255,255,255,0.35);
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--marigold); }
+
+  .footer-bottom {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 1.25rem var(--sp-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.15);
+  }
+
+  /* ── LIGHTBOX ──────────────────────────────────────────── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(10,10,10,0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    cursor: zoom-out;
+  }
+
+  .lightbox.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .lightbox-content {
+    max-width: 80vw;
+    max-height: 80vh;
+    position: relative;
+  }
+
+  .lightbox-content .placeholder {
+    width: 70vw;
+    height: 70vh;
+    max-width: 900px;
+    max-height: 600px;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    z-index: 201;
+  }
+
+  .lightbox-close:hover { opacity: 1; }
+
+  .lightbox-info {
+    position: absolute;
+    bottom: 2rem;
+    left: 2rem;
+    right: 2rem;
+    text-align: center;
+  }
+
+  .lightbox-title {
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .lightbox-meta {
+    font-family: var(--f-mono);
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ── SCROLL ANIMATIONS ─────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-content > * {
+    animation: fadeUp 0.6s var(--ease) both;
+  }
+
+  .hero-eyebrow  { animation-delay: 0.2s; }
+  .hero h1       { animation-delay: 0.3s; }
+  .hero-sub      { animation-delay: 0.4s; }
+  .hero-actions  { animation-delay: 0.5s; }
+
+  /* ── RESPONSIVE ────────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .masonry { columns: 2; }
+    .places-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .place-card:first-child { grid-column: span 2; }
+    .worlds-grid { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: repeat(2, 1fr); }
+    .paths-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-mobile-toggle { display: block; }
+    .masonry { columns: 1; }
+    .places-grid { grid-template-columns: 1fr; }
+    .place-card:first-child { grid-column: span 1; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .paths-grid { grid-template-columns: 1fr; }
+    .pulse-grid { grid-template-columns: 1fr; }
+    .cta-content { flex-direction: column; text-align: center; }
+    footer { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ───────────────────────────────────────────────── -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">Digi<span>Dhaara</span></a>
+  <ul class="nav-links">
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="#places">Places</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#contribute" class="nav-cta">Contribute</a></li>
+  </ul>
+  <button class="nav-mobile-toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── LIGHTBOX ──────────────────────────────────────────── -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" aria-label="Close">&times;</button>
+  <div class="lightbox-content">
+    <div class="placeholder landscape">
+      <div class="placeholder-content">
+        <div class="placeholder-type">Full Resolution</div>
+        <div class="placeholder-title" id="lightboxTitle">Image Title</div>
+        <div class="placeholder-meta" id="lightboxMeta">Location · Date</div>
+        <div class="placeholder-status">Photography Awaiting Upload</div>
+      </div>
+    </div>
+  </div>
+  <div class="lightbox-info">
+    <div class="lightbox-title" id="lightboxCaption"></div>
+    <div class="lightbox-meta" id="lightboxCaptionMeta"></div>
+  </div>
+</div>
+
+<!-- ── HERO ──────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-image">
+    <div class="placeholder landscape" data-lightbox="Himalayan Ridge View" data-meta="Stars & Pines, Uttarakhand">
+      <div class="placeholder-content">
+        <div class="placeholder-type">Himalayan Landscape</div>
+        <div class="placeholder-title">Ridge View from Stars & Pines</div>
+        <div class="placeholder-meta">Kumaon Region · Uttarakhand</div>
+        <div class="placeholder-status">Photography Awaiting Upload</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Living Archive · Uttarakhand</div>
+    <h1>Stories from the <em>ridge</em> of spiritual India</h1>
+    <p class="hero-sub">A visual archive of people, places, knowledge, and participation — accumulating through workshops, stories, and community action across the Himalayas.</p>
+    <div class="hero-actions">
+      <a href="#stories" class="btn-primary">Explore the Archive →</a>
+      <a href="#contribute" class="btn-ghost">Find your path</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── STORY FEED ────────────────────────────────────────── -->
+<section class="story-feed" id="stories">
+  <div class="container">
+    <div class="section-label">Documentary Feed</div>
+    <h2>Visual stories that <em>accumulate</em></h2>
+    <p class="section-intro">Every image is a doorway. Click to explore the full story, the people involved, the place, and the work behind it.</p>
+
+    <div class="masonry reveal">
+      <div class="masonry-item tall featured" data-lightbox="Takula Workshop Documentation" data-meta="Takula Village · March 2026">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Workshop Documentation</div>
+            <div class="placeholder-title">Three Days in Takula</div>
+            <div class="placeholder-meta">42 Women · Digital Literacy</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Workshop Documentation</div>
+          <div class="masonry-title">Three Days in Takula: How Digital Literacy Became Community Agency</div>
+          <div class="masonry-location">Takula, Almora District</div>
+        </div>
+      </div>
+
+      <div class="masonry-item" data-lightbox="Kaveri Didi Portrait" data-meta="Takula · SHG Member">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Community Portrait</div>
+            <div class="placeholder-title">Kaveri Didi</div>
+            <div class="placeholder-meta">SHG Member · Takula</div>
+            <div class="placeholder-status">Awaiting Photograph</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Portrait</div>
+          <div class="masonry-title">"I didn't know a smartphone could do this"</div>
+          <div class="masonry-location">Kaveri Didi · SHG Member</div>
+        </div>
+      </div>
+
+      <div class="masonry-item short" data-lightbox="Research Documentation" data-meta="Working Paper · Feb 2026">
+        <div class="placeholder research">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Field Research</div>
+            <div class="placeholder-title">Digital Confidence in SHGs</div>
+            <div class="placeholder-meta">Working Paper</div>
+            <div class="placeholder-status">Documentation Pending</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Research</div>
+          <div class="masonry-title">Digital Confidence in Rural SHGs</div>
+          <div class="masonry-location">Working Paper</div>
+        </div>
+      </div>
+
+      <div class="masonry-item" data-lightbox="Creativity Workshop" data-meta="Almora · 28 Children">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Workshop Documentation</div>
+            <div class="placeholder-title">Waste to Art</div>
+            <div class="placeholder-meta">Creativity Workshop · 28 Children</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Field Note</div>
+          <div class="masonry-title">Creativity Workshop: Waste to Art</div>
+          <div class="masonry-location">Almora · 28 Children</div>
+        </div>
+      </div>
+
+      <div class="masonry-item" data-lightbox="SHG Meeting" data-meta="Almora · Financial Literacy">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Community Documentation</div>
+            <div class="placeholder-title">The Digital SHG</div>
+            <div class="placeholder-meta">Mahila Group · Almora</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Community</div>
+          <div class="masonry-title">The SHG That Started Taking Digital Minutes</div>
+          <div class="masonry-location">Almora · Financial Literacy</div>
+        </div>
+      </div>
+
+      <div class="masonry-item short" data-lightbox="Oral History Recording" data-meta="Community Stories · Jan 2026">
+        <div class="placeholder">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Oral History</div>
+            <div class="placeholder-title">Voices from the Hills</div>
+            <div class="placeholder-meta">Episode 1</div>
+            <div class="placeholder-status">Recording Complete</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Oral History</div>
+          <div class="masonry-title">Voices from the Hills — Episode 1</div>
+          <div class="masonry-location">Community Stories</div>
+        </div>
+      </div>
+
+      <div class="masonry-item" data-lightbox="Financial Literacy Workshop" data-meta="Almora · Mahila SHG">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Workshop Documentation</div>
+            <div class="placeholder-title">Opening Bank Accounts</div>
+            <div class="placeholder-meta">Financial Literacy · Mahila SHG</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Workshop</div>
+          <div class="masonry-title">Opening Bank Accounts, Opening Doors</div>
+          <div class="masonry-location">Almora · Mahila SHG</div>
+        </div>
+      </div>
+
+      <div class="masonry-item tall" data-lightbox="Kasar Devi Storytelling" data-meta="Kasar Devi · 15 Participants">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Field Documentation</div>
+            <div class="placeholder-title">Creative Storytelling Circle</div>
+            <div class="placeholder-meta">Kasar Devi · 15 Participants</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Story</div>
+          <div class="masonry-title">Creative Storytelling Circle at Kasar Devi</div>
+          <div class="masonry-location">Kasar Devi · 15 Participants</div>
+        </div>
+      </div>
+
+      <div class="masonry-item" data-lightbox="Women's Agency Pilot" data-meta="Pilot Phase · 15 Women">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Documentation</div>
+            <div class="placeholder-title">Women's Agency Pilot</div>
+            <div class="placeholder-meta">15 Women · Leadership</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="masonry-overlay">
+          <div class="masonry-type">Program</div>
+          <div class="masonry-title">Building Leaders from Within</div>
+          <div class="masonry-location">Pilot Phase · 15 Women</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PLACES ────────────────────────────────────────────── -->
+<section class="places" id="places">
+  <div class="container">
+    <div class="section-label">Geographic Memory</div>
+    <h2>Where the work <em>happens</em></h2>
+    <p class="section-intro">Every district holds villages. Every village holds stories. Explore through images.</p>
+
+    <div class="places-grid reveal">
+      <div class="place-card" data-lightbox="Almora District" data-meta="12 Stories · 5 Workshops">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">District Documentation</div>
+            <div class="placeholder-title">Almora District</div>
+            <div class="placeholder-meta">Kumaon · Uttarakhand</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="place-overlay">
+          <div class="place-name">Almora</div>
+          <div class="place-stats">12 stories · 5 workshops · 3 research papers</div>
+          <div class="place-villages">
+            <span>Takula</span>
+            <span>Almora Town</span>
+            <span>Dwarahat</span>
+            <span>Ranikhet</span>
+            <span>Someshwar</span>
+          </div>
+        </div>
+        <div class="place-arrow">→</div>
+      </div>
+
+      <div class="place-card" data-lightbox="Nainital District" data-meta="4 Stories · 2 Workshops">
+        <div class="placeholder">
+          <div class="placeholder-content">
+            <div class="placeholder-type">District Documentation</div>
+            <div class="placeholder-title">Nainital</div>
+            <div class="placeholder-meta">Uttarakhand</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="place-overlay">
+          <div class="place-name">Nainital</div>
+          <div class="place-stats">4 stories · 2 workshops · 1 research paper</div>
+          <div class="place-villages">
+            <span>Haldwani</span>
+            <span>Ramnagar</span>
+            <span>Bhimtal</span>
+          </div>
+        </div>
+        <div class="place-arrow">→</div>
+      </div>
+
+      <div class="place-card" data-lightbox="Pithoragarh District" data-meta="2 Stories · Planning">
+        <div class="placeholder">
+          <div class="placeholder-content">
+            <div class="placeholder-type">District Documentation</div>
+            <div class="placeholder-title">Pithoragarh</div>
+            <div class="placeholder-meta">Uttarakhand</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="place-overlay">
+          <div class="place-name">Pithoragarh</div>
+          <div class="place-stats">2 stories · 1 workshop · planning phase</div>
+          <div class="place-villages">
+            <span>Pithoragarh Town</span>
+            <span>Didihat</span>
+          </div>
+        </div>
+        <div class="place-arrow">→</div>
+      </div>
+
+      <div class="place-card" data-lightbox="Champawat District" data-meta="1 Story · Upcoming">
+        <div class="placeholder">
+          <div class="placeholder-content">
+            <div class="placeholder-type">District Documentation</div>
+            <div class="placeholder-title">Champawat</div>
+            <div class="placeholder-meta">Uttarakhand</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="place-overlay">
+          <div class="place-name">Champawat</div>
+          <div class="place-stats">1 story · upcoming workshop</div>
+          <div class="place-villages">
+            <span>Champawat Town</span>
+            <span>Lohaghat</span>
+          </div>
+        </div>
+        <div class="place-arrow">→</div>
+      </div>
+
+      <div class="place-card" data-lightbox="Kasar Devi" data-meta="Creative Hub">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Village Documentation</div>
+            <div class="placeholder-title">Kasar Devi</div>
+            <div class="placeholder-meta">Creative Hub</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="place-overlay">
+          <div class="place-name">Kasar Devi</div>
+          <div class="place-stats">Creative storytelling · Community gatherings</div>
+          <div class="place-villages">
+            <span>Storytelling Circle</span>
+            <span>Art Workshop</span>
+          </div>
+        </div>
+        <div class="place-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMMUNITY PULSE ───────────────────────────────────── -->
+<section class="pulse" id="pulse">
+  <div class="container">
+    <div class="section-label">Community Pulse</div>
+    <h2>The archive is <em>alive</em></h2>
+    <p class="section-intro">Recent activity with visual documentation. Every entry is a real moment captured in the field.</p>
+
+    <div class="pulse-grid reveal">
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder workshop">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Field Note</div>
+              <div class="placeholder-title">Takula</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">2 hours ago</div>
+          <div class="pulse-action"><strong>Field Note</strong> added from Takula workshop</div>
+          <span class="pulse-tag workshop">Workshop</span>
+        </div>
+      </div>
+
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder portrait">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Story</div>
+              <div class="placeholder-title">Kaveri Didi</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">5 hours ago</div>
+          <div class="pulse-action"><strong>Story Published:</strong> Kaveri Didi's First UPI Transaction</div>
+          <span class="pulse-tag story">Story</span>
+        </div>
+      </div>
+
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder workshop">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Workshop</div>
+              <div class="placeholder-title">Mahila SHG</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">2 days ago</div>
+          <div class="pulse-action"><strong>Workshop Conducted:</strong> Financial Literacy — Mahila SHG</div>
+          <span class="pulse-tag workshop">Workshop</span>
+        </div>
+      </div>
+
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder research">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Research</div>
+              <div class="placeholder-title">SHG Study</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">4 days ago</div>
+          <div class="pulse-action"><strong>Research Uploaded:</strong> Digital Confidence in Rural SHGs</div>
+          <span class="pulse-tag research">Research</span>
+        </div>
+      </div>
+
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Oral History</div>
+              <div class="placeholder-title">Voices Ep.1</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">1 week ago</div>
+          <div class="pulse-action"><strong>Oral History Recorded:</strong> Voices from the Hills — Episode 1</div>
+          <span class="pulse-tag story">Story</span>
+        </div>
+      </div>
+
+      <div class="pulse-item">
+        <div class="pulse-thumb">
+          <div class="placeholder research">
+            <div class="placeholder-content">
+              <div class="placeholder-type">Toolkit</div>
+              <div class="placeholder-title">Smartphone Basics</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-info">
+          <div class="pulse-time">2 weeks ago</div>
+          <div class="pulse-action"><strong>Toolkit Published:</strong> Smartphone Basics for First-Time Users</div>
+          <span class="pulse-tag research">Research</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROGRAMS AS VISUAL WORLDS ─────────────────────────── -->
+<section class="worlds" id="programs">
+  <div class="container">
+    <div class="section-label">Program Worlds</div>
+    <h2>Each program is a <em>visual ecosystem</em></h2>
+    <p class="section-intro">Programs are not pages. They are living worlds with workshops, stories, participants, and research — all documented visually.</p>
+
+    <div class="worlds-grid reveal">
+      <div class="world-card" data-lightbox="Digital Literacy Program" data-meta="3 Workshops · 42 Participants">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Documentation</div>
+            <div class="placeholder-title">Digital Literacy</div>
+            <div class="placeholder-meta">3 Workshops · 42 Participants</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="world-overlay">
+          <div class="world-name">Digital Literacy</div>
+          <div class="world-desc">Training rural women and children to navigate smartphones, digital payments, online safety, and digital confidence.</div>
+          <div class="world-stats">
+            <div class="world-stat"><strong>3</strong>Workshops</div>
+            <div class="world-stat"><strong>42</strong>Participants</div>
+            <div class="world-stat"><strong>5</strong>Stories</div>
+            <div class="world-stat"><strong>1</strong>Research</div>
+          </div>
+        </div>
+        <div class="world-arrow">→</div>
+      </div>
+
+      <div class="world-card" data-lightbox="Financial Literacy Program" data-meta="2 Workshops · 28 Participants">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Documentation</div>
+            <div class="placeholder-title">Financial Literacy</div>
+            <div class="placeholder-meta">2 Workshops · 28 Participants</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="world-overlay">
+          <div class="world-name">Financial Literacy</div>
+          <div class="world-desc">Helping SHGs and women entrepreneurs manage money, open accounts, and build economic independence.</div>
+          <div class="world-stats">
+            <div class="world-stat"><strong>2</strong>Workshops</div>
+            <div class="world-stat"><strong>28</strong>Participants</div>
+            <div class="world-stat"><strong>3</strong>Stories</div>
+            <div class="world-stat"><strong>1</strong>Toolkit</div>
+          </div>
+        </div>
+        <div class="world-arrow">→</div>
+      </div>
+
+      <div class="world-card" data-lightbox="Creativity Program" data-meta="2 Workshops · 28 Children">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Documentation</div>
+            <div class="placeholder-title">Creativity & Critical Thinking</div>
+            <div class="placeholder-meta">2 Workshops · 28 Children</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="world-overlay">
+          <div class="world-name">Creativity & Critical Thinking</div>
+          <div class="world-desc">Using art, local materials, and waste to inspire problem-solving. Creativity as a survival skill.</div>
+          <div class="world-stats">
+            <div class="world-stat"><strong>2</strong>Workshops</div>
+            <div class="world-stat"><strong>28</strong>Children</div>
+            <div class="world-stat"><strong>2</strong>Stories</div>
+          </div>
+        </div>
+        <div class="world-arrow">→</div>
+      </div>
+
+      <div class="world-card" data-lightbox="Women's Agency Program" data-meta="Pilot · 15 Participants">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Documentation</div>
+            <div class="placeholder-title">Women's Agency & Voice</div>
+            <div class="placeholder-meta">Pilot · 15 Participants</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="world-overlay">
+          <div class="world-name">Women's Agency & Voice</div>
+          <div class="world-desc">Building leadership, self-expression, and collective power. The program that graduates leaders for all the others.</div>
+          <div class="world-stats">
+            <div class="world-stat"><strong>1</strong>Pilot</div>
+            <div class="world-stat"><strong>15</strong>Participants</div>
+            <div class="world-stat"><strong>1</strong>Story</div>
+          </div>
+        </div>
+        <div class="world-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── IMPACT — VISUAL EVIDENCE ──────────────────────────── -->
+<section class="impact" id="impact">
+  <div class="container">
+    <div class="section-label">Traceable Impact</div>
+    <h2>Every number has <em>visual evidence</em></h2>
+    <p class="section-intro">We don't publish statistics we can't trace. Each metric connects to real photographs, real places, real people.</p>
+
+    <div class="impact-grid reveal">
+      <div class="impact-card">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">Workshop Photos</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">120+</div>
+          <div class="impact-label">People directly reached</div>
+          <div class="impact-evidence">→ See villages, workshops, stories</div>
+        </div>
+      </div>
+
+      <div class="impact-card">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">Village Documentation</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">5</div>
+          <div class="impact-label">SHG communities engaged</div>
+          <div class="impact-evidence">→ See SHG profiles, meeting notes</div>
+        </div>
+      </div>
+
+      <div class="impact-card">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">Volunteer Portraits</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">18</div>
+          <div class="impact-label">Active volunteers</div>
+          <div class="impact-evidence">→ Meet the team, see contributions</div>
+        </div>
+      </div>
+
+      <div class="impact-card">
+        <div class="placeholder research">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">Research Papers</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">2</div>
+          <div class="impact-label">Research papers published</div>
+          <div class="impact-evidence">→ Read papers, see methodology</div>
+        </div>
+      </div>
+
+      <div class="impact-card">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">Story Archive</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">12</div>
+          <div class="impact-label">Stories documented</div>
+          <div class="impact-evidence">→ Browse stories, see by village</div>
+        </div>
+      </div>
+
+      <div class="impact-card">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Evidence</div>
+            <div class="placeholder-title">District Coverage</div>
+          </div>
+        </div>
+        <div class="impact-content">
+          <div class="impact-number">4</div>
+          <div class="impact-label">Districts with active work</div>
+          <div class="impact-evidence">→ See districts, explore villages</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TIMELINE — VISUAL ─────────────────────────────────── -->
+<section class="timeline" id="timeline">
+  <div class="container">
+    <div class="section-label">Community Timeline</div>
+    <h2>How the archive <em>grows</em></h2>
+    <p class="section-intro">Every year adds new visual layers. Scroll through the documentary history of DigiDhaara's work.</p>
+
+    <div class="timeline-visual reveal">
+      <div class="timeline-card">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">First Workshop</div>
+            <div class="placeholder-title">Takula Village</div>
+            <div class="placeholder-meta">15 Women · Digital Literacy</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="timeline-overlay">
+          <div class="timeline-year">2024</div>
+          <div class="timeline-title">First Workshop Series</div>
+          <div class="timeline-desc">Digital literacy workshops began in Takula village with 15 women. The seed of everything that followed.</div>
+        </div>
+      </div>
+
+      <div class="timeline-card">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Program Expansion</div>
+            <div class="placeholder-title">Almora District</div>
+            <div class="placeholder-meta">Multiple Villages</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="timeline-overlay">
+          <div class="timeline-year">2025</div>
+          <div class="timeline-title">Women's Digital Literacy Program</div>
+          <div class="timeline-desc">Expanded to financial literacy, creativity workshops, and SHG engagement across Almora district.</div>
+        </div>
+      </div>
+
+      <div class="timeline-card">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Story Collection</div>
+            <div class="placeholder-title">Village Stories</div>
+            <div class="placeholder-meta">Systematic Documentation</div>
+            <div class="placeholder-status">Photography Awaiting Upload</div>
+          </div>
+        </div>
+        <div class="timeline-overlay">
+          <div class="timeline-year">2025</div>
+          <div class="timeline-title">Village Story Collection Begins</div>
+          <div class="timeline-desc">Started documenting individual stories, field notes, and workshop outcomes systematically.</div>
+        </div>
+      </div>
+
+      <div class="timeline-card">
+        <div class="placeholder research">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Research Publication</div>
+            <div class="placeholder-title">Living Archive</div>
+            <div class="placeholder-meta">Open · Searchable · Growing</div>
+            <div class="placeholder-status">Documentation Pending</div>
+          </div>
+        </div>
+        <div class="timeline-overlay">
+          <div class="timeline-year">2026</div>
+          <div class="timeline-title">Research Publication & Living Archive</div>
+          <div class="timeline-desc">First research papers published. Platform transforms into a living community archive.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WAYS TO PARTICIPATE ───────────────────────────────── -->
+<section class="participate" id="contribute">
+  <div class="container">
+    <div class="section-label">Ways to Participate</div>
+    <h2>Find your <em>entry point</em></h2>
+    <p class="section-intro">Every path leads somewhere concrete. Pick one that matches your skills and interests.</p>
+
+    <div class="paths-grid reveal">
+      <div class="path-card">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Volunteer</div>
+            <div class="placeholder-title">Field Work</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">🤝</div>
+          <div class="path-title">Volunteer</div>
+          <p class="path-desc">Join field workshops, support documentation, or contribute remotely.</p>
+          <div class="path-cta">See Opportunities →</div>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Partnership</div>
+            <div class="placeholder-title">Institutional</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">🏛️</div>
+          <div class="path-title">Partner</div>
+          <p class="path-desc">Institutional partnerships with schools, NGOs, and government bodies.</p>
+          <div class="path-cta">Explore Partnerships →</div>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="placeholder research">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Research</div>
+            <div class="placeholder-title">Collaboration</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">🔬</div>
+          <div class="path-title">Research</div>
+          <p class="path-desc">Access our archive, collaborate on studies, or publish with us.</p>
+          <div class="path-cta">View Research →</div>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="placeholder portrait">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Support</div>
+            <div class="placeholder-title">Donation</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">💛</div>
+          <div class="path-title">Donate</div>
+          <p class="path-desc">Fund workshops, toolkits, or community documentation projects.</p>
+          <div class="path-cta">See Where It Goes →</div>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="placeholder workshop">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Skills</div>
+            <div class="placeholder-title">Contribution</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">🎨</div>
+          <div class="path-title">Contribute Skills</div>
+          <p class="path-desc">Design, photography, writing, translation, development — all needed.</p>
+          <div class="path-cta">Match Your Skills →</div>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="placeholder landscape">
+          <div class="placeholder-content">
+            <div class="placeholder-type">Documentation</div>
+            <div class="placeholder-title">Storytelling</div>
+          </div>
+        </div>
+        <div class="path-content">
+          <div class="path-icon">📷</div>
+          <div class="path-title">Document Stories</div>
+          <p class="path-desc">Help us capture and publish community stories from the field.</p>
+          <div class="path-cta">Learn How →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BAND ──────────────────────────────────────────── -->
+<div class="cta-band">
+  <div class="placeholder">
+    <div class="placeholder-content">
+      <div class="placeholder-type">Call to Action</div>
+      <div class="placeholder-title">Community Participation</div>
+    </div>
+  </div>
+  <div class="cta-content">
+    <h2>Ready to become part of the <em>archive</em>?</h2>
+    <a href="#contribute" class="btn-dark">Find Your Path →</a>
+  </div>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">Digi<span style="color:var(--marigold)">Dhaara</span></a>
+    <p class="footer-tagline">A living visual archive for Uttarakhand. Stories, research, workshops, and participation — documented through photography and narrative.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Explore</h4>
+    <ul>
+      <li><a href="#stories">Story Feed</a></li>
+      <li><a href="#places">Places</a></li>
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Participate</h4>
+    <ul>
+      <li><a href="#contribute">Volunteer</a></li>
+      <li><a href="#">Partner</a></li>
+      <li><a href="#">Donate</a></li>
+      <li><a href="#">Contribute Skills</a></li>
+      <li><a href="#">Document Stories</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Organisation</h4>
+    <ul>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Team</a></li>
+      <li><a href="#">Transparency</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 DigiDhaara Foundation · Section 8 Non-Profit · Uttarakhand, India</span>
+  <span>digidhaara.org</span>
+</div>
+
+<script>
+  // Scroll reveal with IntersectionObserver
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll behavior
+  let lastScroll = 0;
+  let ticking = false;
+  const nav = document.getElementById('mainNav');
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const current = window.scrollY;
+        nav.classList.toggle('scrolled', current > 60);
+        if (current > lastScroll && current > 200) {
+          nav.classList.add('hidden');
+        } else {
+          nav.classList.remove('hidden');
+        }
+        lastScroll = current;
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // Lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxMeta = document.getElementById('lightboxMeta');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCaptionMeta = document.getElementById('lightboxCaptionMeta');
+
+  document.querySelectorAll('[data-lightbox]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const title = el.dataset.lightbox;
+      const meta = el.dataset.meta || '';
+      lightboxTitle.textContent = title;
+      lightboxMeta.textContent = meta;
+      lightboxCaption.textContent = title;
+      lightboxCaptionMeta.textContent = meta;
+      lightbox.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  lightbox.addEventListener('click', () => {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+      lightbox.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  });
+
+  // Mobile menu
+  const mobileToggle = document.querySelector('.nav-mobile-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  if (mobileToggle) {
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = navLinks.style.display === 'flex';
+      navLinks.style.display = isOpen ? 'none' : 'flex';
+      if (!isOpen) {
+        Object.assign(navLinks.style, {
+          position: 'absolute',
+          top: '100%',
+          left: '0',
+          right: '0',
+          background: 'rgba(26,26,24,0.98)',
+          flexDirection: 'column',
+          padding: '1rem 2rem',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          gap: '1rem'
+        });
+      }
+    });
+  }
+</script>
+</body>
+</html>
